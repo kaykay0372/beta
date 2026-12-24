@@ -1,6 +1,30 @@
-# Beta
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
 
-- The app is a phone app (Expo) under `expo/`; there is no web app or backend. Why: the user asked for an iPhone and Android game that works offline.
-- All game rules are pure functions in `expo/lib/game/rules.ts`, tested in `rules.test.ts` with `bun test` from `expo/`; screens only call them. Why: the rulebook will keep growing and must stay checkable.
-- All game data is one object saved on the phone through `expo/lib/game/store.ts` (AsyncStorage); backup and restore use the same JSON, checked by `parseBackup`. Why: data must stay on the device, work offline and be recoverable.
-- Game screens are built from `expo/components/game/ui.tsx` (pixel lettering, `PixelBox`, `PixelButton`); wall hold pictures and colours live in `expo/lib/game/walls.ts`. Why: one pixel-art material everywhere.
+## What Lovable manages
+
+Rules outside this block are the project's own. Change the pieces below in
+Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
+connected, `send_message` asks Lovable to do it; otherwise ask the user to
+use the editor.
+
+- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
+  Ask Lovable to change the schema.
+- **Generated files.** Do not edit a file whose header says it is automatically
+  generated.
+- **AI gateway.** Keep model calls on Lovable's gateway, and keep
+  `LOVABLE_API_KEY` out of browser code.
+- **Connectors.** Lovable provides native connectors. `list_connectors` shows
+  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
+  connector is enabled, calls go through the connector gateway and need
+  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
+  own key and store it in Secrets.
+- **Secrets.** Lovable manages them. Do not put secret values in the repo.
+<!-- LOVABLE:END -->
