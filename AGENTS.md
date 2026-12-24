@@ -1,30 +1,7 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Beta
 
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+- The project holds two apps of the same game: a web app (TanStack Start) under `src/` and a phone app (Expo) under `expo/`; new work goes into the web app unless the user names the phone app. Why: the user asked to turn the phone game into a web app, and an app cannot be removed from a project.
+- There is no backend: each app keeps all game data as one object on the device (`src/game/store.ts` in localStorage, `expo/lib/game/store.ts` in AsyncStorage); backup and restore use the same JSON, checked by `parseBackup`, and move a game between the two. Why: data must stay on the device and be recoverable.
+- All game rules are pure functions in `rules.ts` (`src/game/` for web, tested with `bunx vitest run`; `expo/lib/game/` for the phone, tested with `bun test` from `expo/`); screens only call them, and a rule change goes into both copies. Why: the rulebook will keep growing and must stay checkable.
+- Web game screens are built from `src/components/game/ui.tsx` (`PixelBox`, `PixelButton`, `Page`) with the Pixelify Sans lettering; phone screens from `expo/components/game/ui.tsx`; hold pictures and colours live in each app's `walls.ts`. Why: one pixel-art material everywhere.
+- The web app follows the device's light or dark appearance through `prefers-color-scheme`, not a `.dark` class. Why: it matches the phone app.

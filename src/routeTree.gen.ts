@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BagRouteImport } from './routes/bag'
+import { Route as BetabookRouteImport } from './routes/betabook'
+import { Route as GuidebookRouteImport } from './routes/guidebook'
+import { Route as ProblemRouteImport } from './routes/problem'
+import { Route as SessionRouteImport } from './routes/session'
+import { Route as WallRouteImport } from './routes/wall'
+import { Route as WordRouteImport } from './routes/word'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BagRoute = BagRouteImport.update({
+  id: '/bag',
+  path: '/bag',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BetabookRoute = BetabookRouteImport.update({
+  id: '/betabook',
+  path: '/betabook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidebookRoute = GuidebookRouteImport.update({
+  id: '/guidebook',
+  path: '/guidebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProblemRoute = ProblemRouteImport.update({
+  id: '/problem',
+  path: '/problem',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SessionRoute = SessionRouteImport.update({
+  id: '/session',
+  path: '/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WallRoute = WallRouteImport.update({
+  id: '/wall',
+  path: '/wall',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WordRoute = WordRouteImport.update({
+  id: '/word',
+  path: '/word',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bag': typeof BagRoute
+  '/betabook': typeof BetabookRoute
+  '/guidebook': typeof GuidebookRoute
+  '/problem': typeof ProblemRoute
+  '/session': typeof SessionRoute
+  '/wall': typeof WallRoute
+  '/word': typeof WordRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bag': typeof BagRoute
+  '/betabook': typeof BetabookRoute
+  '/guidebook': typeof GuidebookRoute
+  '/problem': typeof ProblemRoute
+  '/session': typeof SessionRoute
+  '/wall': typeof WallRoute
+  '/word': typeof WordRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bag': typeof BagRoute
+  '/betabook': typeof BetabookRoute
+  '/guidebook': typeof GuidebookRoute
+  '/problem': typeof ProblemRoute
+  '/session': typeof SessionRoute
+  '/wall': typeof WallRoute
+  '/word': typeof WordRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/bag'
+    | '/betabook'
+    | '/guidebook'
+    | '/problem'
+    | '/session'
+    | '/wall'
+    | '/word'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/bag'
+    | '/betabook'
+    | '/guidebook'
+    | '/problem'
+    | '/session'
+    | '/wall'
+    | '/word'
+  id:
+    | '__root__'
+    | '/'
+    | '/bag'
+    | '/betabook'
+    | '/guidebook'
+    | '/problem'
+    | '/session'
+    | '/wall'
+    | '/word'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BagRoute: typeof BagRoute
+  BetabookRoute: typeof BetabookRoute
+  GuidebookRoute: typeof GuidebookRoute
+  ProblemRoute: typeof ProblemRoute
+  SessionRoute: typeof SessionRoute
+  WallRoute: typeof WallRoute
+  WordRoute: typeof WordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bag': {
+      id: '/bag'
+      path: '/bag'
+      fullPath: '/bag'
+      preLoaderRoute: typeof BagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/betabook': {
+      id: '/betabook'
+      path: '/betabook'
+      fullPath: '/betabook'
+      preLoaderRoute: typeof BetabookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guidebook': {
+      id: '/guidebook'
+      path: '/guidebook'
+      fullPath: '/guidebook'
+      preLoaderRoute: typeof GuidebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/problem': {
+      id: '/problem'
+      path: '/problem'
+      fullPath: '/problem'
+      preLoaderRoute: typeof ProblemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/session': {
+      id: '/session'
+      path: '/session'
+      fullPath: '/session'
+      preLoaderRoute: typeof SessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wall': {
+      id: '/wall'
+      path: '/wall'
+      fullPath: '/wall'
+      preLoaderRoute: typeof WallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/word': {
+      id: '/word'
+      path: '/word'
+      fullPath: '/word'
+      preLoaderRoute: typeof WordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BagRoute: BagRoute,
+  BetabookRoute: BetabookRoute,
+  GuidebookRoute: GuidebookRoute,
+  ProblemRoute: ProblemRoute,
+  SessionRoute: SessionRoute,
+  WallRoute: WallRoute,
+  WordRoute: WordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

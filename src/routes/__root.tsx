@@ -11,7 +11,20 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "../components/ui/sonner";
+import { loadGame, useGameReady } from "../game/store";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Backpack, BookOpen, Layers, Mountain } from "lucide-react";
+
+const description =
+  "Beta is a conversation game for two, themed on bouldering: send problems, name the route with a new word, and keep it in your Beta Book.";
+
+const tabs = [
+  { to: "/", title: "Climb", icon: Mountain },
+  { to: "/guidebook", title: "Guidebook", icon: Layers },
+  { to: "/betabook", title: "Beta Book", icon: BookOpen },
+  { to: "/bag", title: "Chalk Bag", icon: Backpack },
+] as const;
 
 function NotFoundComponent() {
   return (
@@ -81,11 +94,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Beta" },
+      { name: "description", content: description },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Beta" },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -95,7 +108,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -120,11 +139,61 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const ready = useGameReady();
+
+  // The game is saved in this browser, so it is read once the page is open.
+  useEffect(() => {
+    loadGame();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="min-h-screen bg-background">
+        <header className="sticky top-0 z-20 border-b-2 border-border bg-card">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5">
+            <Link to="/" className="text-[28px] leading-[34px] font-bold">
+              Beta
+            </Link>
+            <nav aria-label="Main" className="hidden gap-1 sm:flex">
+              {tabs.map((tab) => (
+                <Link
+                  key={tab.to}
+                  to={tab.to}
+                  activeOptions={{ exact: true }}
+                  className="flex min-h-11 items-center gap-2 rounded-md border-2 border-transparent px-3 hover:bg-muted"
+                  activeProps={{
+                    className:
+                      "border-border! bg-primary font-bold text-primary-foreground hover:bg-primary",
+                  }}
+                >
+                  <tab.icon className="size-5" aria-hidden />
+                  {tab.title}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </header>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {ready ? <Outlet /> : null}
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-2 border-border bg-card sm:hidden"
+        >
+          {tabs.map((tab) => (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              activeOptions={{ exact: true }}
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-[15px] text-muted-foreground"
+              activeProps={{ className: "bg-primary font-bold text-primary-foreground!" }}
+            >
+              <tab.icon className="size-5" aria-hidden />
+              {tab.title}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <Toaster position="top-center" />
     </QueryClientProvider>
   );
 }
