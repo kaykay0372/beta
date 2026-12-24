@@ -30,7 +30,7 @@ export const rulebook: { title: string; lines: string[] }[] = [
       "V5 to V8. Personal.",
       "V9 to V12. Deep.",
       "V13 to V17. Limit: vulnerable, and only if you both say yes.",
-      "The first problem of a session is V0, V1 or V2.",
+      "The first route of a session is V0, V1 or V2.",
       "After that the spotter is dealt up to four cards, from the hardest grade sent today to three grades above it.",
       "You do not need to reach V17. Stop wherever feels right.",
     ],
