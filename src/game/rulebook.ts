@@ -49,8 +49,8 @@ export const rulebook: { title: string; lines: string[] }[] = [
     title: "Moves",
     lines: [
       "Each can be used once per session.",
-      "Dyno: pass on a problem or a follow-up. The problem stays unsent. Dyno always beats Top. No reason needed.",
-      "Match: after sending, make the spotter send the same problem. They may Dyno it.",
+      "Dyno: pass on a route or a follow-up. The route stays unsent. Dyno always beats Top. No reason needed.",
+      "Match: after sending, make the spotter send the same route. They may Dyno it.",
       "Top: ask one follow-up that the climber has to answer, unless they use Dyno.",
     ],
   },
