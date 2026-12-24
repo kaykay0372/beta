@@ -10,17 +10,17 @@ export const rulebook: { title: string; lines: string[] }[] = [
   {
     title: "Climbing terms",
     lines: [
-      "Problem: a question card.",
-      "Guidebook: the full set of problems.",
+      "Route: a question card.",
+      "Guidebook: the full set of questions.",
       "Wall: one of the themes.",
       "Climber: the player answering.",
       "Spotter: the player asking.",
-      "Send: answer a problem.",
+      "Send: answer a question.",
       "Dyno: pass for now.",
-      "Match: the spotter answers the same problem.",
+      "Match: the spotter answers the same question.",
       "Top: a follow-up question.",
       "Beta Book: your log of new words, a shared vocabulary.",
-      "Route setting: writing new problems.",
+      "Route setting: writing new questions.",
     ],
   },
   {
