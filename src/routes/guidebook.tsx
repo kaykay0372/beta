@@ -54,7 +54,7 @@ function Guidebook() {
           : "Sorted by grade. Pick a card to turn it over."}
       </p>
       <div className="grid max-w-2xl grid-cols-2 gap-3">
-        <PixelLink tone="primary" label="Set a problem" to="/problem" />
+        <PixelLink tone="primary" label="Set a route" to="/problem" />
         <PixelButton
           label={editing ? "Done" : "Change cards"}
           onPress={() => setEditing((e) => !e)}
@@ -150,7 +150,7 @@ function Guidebook() {
       </div>
 
       <div className="max-w-2xl pt-6">
-        <PixelLink label="Add a wall" detail="Once three problems fit nowhere else" to="/wall" />
+        <PixelLink label="Add a wall" detail="Once three routes fit nowhere else" to="/wall" />
       </div>
     </Page>
   );
