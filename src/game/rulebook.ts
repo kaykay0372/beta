@@ -67,7 +67,7 @@ export const rulebook: { title: string; lines: string[] }[] = [
   {
     title: "Climbing apart",
     lines: [
-      "If you cannot find a time to call, send one problem, answered by voice note. The other person sends it too and picks the next one.",
+      "If you cannot find a time to call, send one route, answered by voice note. The other person sends it too and picks the next one.",
       "Create a new word after every four problems. Moves reset with each new route.",
     ],
   },
