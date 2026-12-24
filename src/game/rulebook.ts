@@ -40,7 +40,7 @@ export const rulebook: { title: string; lines: string[] }[] = [
     lines: [
       "The spotter picks a card, turns it over and reads it aloud.",
       "The climber has to send it, or use their Dyno. Thinking time is free.",
-      "A problem counts as sent once the climber says they are done. A short, honest answer counts.",
+      "A route counts as sent once the climber says they are done. A short, honest answer counts.",
       "The spotter may react or ask questions, and the climber chooses whether to take them. Only a Top must be answered.",
       "It is marked as sent with the date, and you swap roles.",
     ],
