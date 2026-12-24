@@ -37,7 +37,7 @@ function BetaBook() {
       </div>
 
       {data.words.length === 0 ? (
-        <p>Your first word is logged here when you finish a session and name the route.</p>
+        <p>Your first word is logged here when you finish a session and write new routes.</p>
       ) : null}
       {data.words.map((w) => (
         <Link
@@ -69,7 +69,7 @@ function BetaBook() {
           </PixelBox>
         </Link>
       ))}
-      <PixelLink label="Add a word by hand" to="/word" />
+      <PixelLink label="Add a word" to="/word" />
     </Page>
   );
 }
