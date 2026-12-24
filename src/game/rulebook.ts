@@ -57,11 +57,11 @@ export const rulebook: { title: string; lines: string[] }[] = [
   {
     title: "Ending a session",
     lines: [
-      "You can end once two or more problems were sent.",
+      "You can end once two or more routes were sent.",
       "Each of you says which moment stayed with you.",
       "The route takes the highest grade either of you sent. Make one word for it: blend two words (V0 to V4), compound two words (V5 to V8), borrow from another language and shift its meaning (V9 to V12), or invent it from scratch (V13 to V17).",
       "Agree on its pronunciation, part of speech, meaning, etymology and an example sentence, and note the moment it came from.",
-      "Then each of you sets one new problem, kept secret. The session clock runs until you both have.",
+      "Then each of you sets one new route, kept secret. The session clock runs until you both have.",
     ],
   },
   {
