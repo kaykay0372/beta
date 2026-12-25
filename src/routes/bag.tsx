@@ -84,7 +84,7 @@ function Bag() {
       <PixelButton
         tone="primary"
         label="Save a backup"
-        detail={`${data.problems.length} problems, ${data.words.length} words, ${data.history.length} sessions`}
+        detail={`${data.problems.length} routes, ${data.words.length} words, ${data.history.length} sessions`}
         onPress={() => {
           const saved = exportGame();
           download(saved);
