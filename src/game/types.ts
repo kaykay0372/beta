@@ -39,6 +39,8 @@ export type NewRoute = { wallId: string; grade: number; text: string };
 
 export type Session = {
   id: string;
+  /** When the session began; missing in sessions started before this was kept. */
+  startedAt?: number;
   /** Time played so far, not counting the stretch that is running now. */
   elapsedMs: number;
   /** When the clock was last started; null while paused. */
@@ -67,6 +69,8 @@ export type SessionLog = {
   sent: number;
   wordId: string | null;
   word: string;
+  /** Every word made in the session: the one that names the route first, then any added to the Beta Book meanwhile. */
+  words?: string[];
 };
 
 export type Data = {

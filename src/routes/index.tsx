@@ -4,7 +4,6 @@ import { useState } from "react";
 import scene from "@/assets/scene.png";
 import {
   Field,
-  GradeTag,
   Page,
   PixelBox,
   PixelButton,
@@ -12,10 +11,15 @@ import {
   text,
 } from "@/components/game/ui";
 import { pageHead } from "@/game/head";
-import { elapsed, formatDuration, SENDS_TO_FINISH, startSession } from "@/game/rules";
+import {
+  elapsed,
+  formatDuration,
+  SENDS_TO_FINISH,
+  sessionWords,
+  startSession,
+} from "@/game/rules";
 import { updateGame, useGame } from "@/game/store";
 import type { Seat, Session } from "@/game/types";
-import { shortDate } from "@/game/walls";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +29,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       "Beta: a climbing conversation game for two",
-      "Start a session, send problems for each other and name the route with a new word of your own.",
+      "Start a session, send routes for each other, and keep a log of when you played and the new words you made.",
     ),
   component: Climb,
 });
@@ -135,30 +139,55 @@ function Climb() {
         </div>
       </div>
 
-      <h2 className={cn(text.h3, "pt-4")}>Routes you have set</h2>
+      <h2 className={cn(text.h3, "pt-4")}>Session log</h2>
       {data.history.length === 0 ? (
         <p className="text-muted-foreground">
-          Every session you finish becomes a route here, named with your new word.
+          Every session you finish is logged here, with when you played and your new word.
         </p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.history.map((log) => (
-            <li key={log.id}>
-              <PixelBox className="flex items-center gap-3 p-3">
-                <GradeTag grade={log.grade} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{log.word || "Unnamed route"}</p>
-                  <p className={text.small}>
-                    {shortDate(log.date)}, {log.sent} sent, {formatDuration(log.durationMs)}
+          {data.history.map((log) => {
+            const words = sessionWords(log);
+            return (
+              <li key={log.id}>
+                <PixelBox className="flex flex-col gap-1 p-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                    <p className="truncate font-bold">{playedOn(log.date)}</p>
+                    <p className={cn(text.small, "tabular-nums")}>
+                      {formatDuration(log.durationMs)}
+                    </p>
+                  </div>
+                  <p className={cn(text.body, "break-words")}>
+                    {words.length === 0 ? (
+                      <span className="text-muted-foreground">No new word</span>
+                    ) : (
+                      <>
+                        <span className="text-muted-foreground">
+                          {words.length === 1 ? "New word: " : "New words: "}
+                        </span>
+                        {words.join(", ")}
+                      </>
+                    )}
                   </p>
-                </div>
-              </PixelBox>
-            </li>
-          ))}
+                </PixelBox>
+              </li>
+            );
+          })}
         </ul>
       )}
     </Page>
   );
+}
+
+/** When a session was played, as the log shows it: the day and the time it ended. */
+function playedOn(iso: string) {
+  return new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function ActiveSession({ session: s }: { session: Session }) {

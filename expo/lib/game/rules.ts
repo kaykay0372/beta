@@ -92,6 +92,7 @@ export function startSession(data: Data, firstClimber: Seat, now: number): Data 
   const dealt = dealHand(data.problems, null, now);
   const session: Session = {
     id: newId("s"),
+    startedAt: now,
     elapsedMs: 0,
     runningSince: now,
     climber: firstClimber,
@@ -265,6 +266,16 @@ export function submitRoute(data: Data, seat: Seat, route: NewRoute, now: number
   if (!newRoutes[0] || !newRoutes[1]) return { ...data, session: { ...s, newRoutes } };
 
   const word = data.words.find((w) => w.id === s.wordId);
+  // Words added to the Beta Book while the session ran belong to it too.
+  const started = s.startedAt;
+  const during =
+    started === undefined
+      ? []
+      : data.words.filter((w) => {
+          const at = Date.parse(w.date);
+          return w.id !== s.wordId && at >= started && at <= now;
+        });
+  const words = [...(word ? [word.word] : []), ...during.map((w) => w.word).reverse()];
   const log: SessionLog = {
     id: s.id,
     date: new Date(now).toISOString(),
@@ -273,6 +284,7 @@ export function submitRoute(data: Data, seat: Seat, route: NewRoute, now: number
     sent: s.sentIds.length,
     wordId: s.wordId,
     word: word?.word ?? "",
+    words,
   };
   const added: Problem[] = ([0, 1] as const).map((i) => ({
     id: newId("p"),
@@ -285,6 +297,11 @@ export function submitRoute(data: Data, seat: Seat, route: NewRoute, now: number
     setBy: data.players[i],
   }));
   return { ...data, problems: [...data.problems, ...added], history: [log, ...data.history], session: null };
+}
+
+/** The new word or words of a finished session, for the play log. */
+export function sessionWords(log: SessionLog): string[] {
+  return log.words ?? (log.word ? [log.word] : []);
 }
 
 /** Checks a pasted backup and returns it as game data, or null when it is not one. */

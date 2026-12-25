@@ -132,6 +132,16 @@ describe("ending a session", () => {
     );
     expect(d.words[0]!.grade).toBe(5);
     expect(d.session!.phase).toBe("setting");
+    // A second word, added to the Beta Book by hand while the session runs, and an old one from before it.
+    const made = d.words[0]!;
+    d = {
+      ...d,
+      words: [
+        { ...made, id: "w-hand", word: "matward", date: new Date(T0 + 650_000).toISOString() },
+        ...d.words,
+        { ...made, id: "w-old", word: "oldword", date: new Date(T0 - 1000).toISOString() },
+      ],
+    };
     d = R.submitRoute(d, 0, { wallId: "project", grade: 3, text: "One?" }, T0 + 700_000);
     expect(d.session).not.toBeNull();
     expect(d.history.length).toBe(0);
@@ -139,6 +149,8 @@ describe("ending a session", () => {
     expect(d.session).toBeNull();
     expect(d.history[0]!.durationMs).toBe(900_000);
     expect(d.history[0]!.grade).toBe(5);
+    expect(R.sessionWords(d.history[0]!)).toEqual(["chalkward", "matward"]);
+    expect(R.sessionWords({ ...d.history[0]!, words: undefined as never, word: "solo" })).toEqual(["solo"]);
     expect(d.problems.length).toBe(26);
     expect(d.problems.at(-1)!.setBy).toBe("Sam");
   });
