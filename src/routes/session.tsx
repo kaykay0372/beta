@@ -144,6 +144,13 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
   const now = () => Date.now();
   const left = Math.max(0, R.SENDS_TO_FINISH - s.sentIds.length);
 
+  // With no cards on the table, a route added to the Guidebook meanwhile is dealt as soon as it exists.
+  const stuck = s.hand.length === 0 && !s.current;
+  const routeCount = data.problems.length;
+  useEffect(() => {
+    if (stuck) updateGame((d) => R.redeal(d, Date.now()));
+  }, [stuck, routeCount]);
+
   const finish = (
     <PixelButton
       label="Set a new route"
@@ -249,6 +256,7 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
   }
 
   const hand = s.hand.map(find).filter((p) => p !== undefined);
+  const repeats = hand.length > 0 && hand.every((p) => p.sends.length > 0);
   const range =
     s.highest === null
       ? "V0 to V2 to start"
@@ -260,9 +268,13 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
         <>
           <p>
             {spotter}, pick a route and read it aloud.{" "}
-            {s.freeDyno
-              ? "Nothing unsent is in reach, so this one can be passed for free."
-              : `In reach: ${range}.`}
+            {repeats
+              ? s.freeDyno
+                ? "Every route has been sent and no repeat is in reach, so this one can be passed for free."
+                : "Every route has been sent, so these are repeats. Answer first, then compare what has changed."
+              : s.freeDyno
+                ? "Nothing unsent is in reach, so this one can be passed for free."
+                : `In reach: ${range}.`}
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {hand.map((p) => (
@@ -282,10 +294,20 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
           ) : null}
         </>
       ) : (
-        <p>
-          Every route has been sent. Set new ones, or come back to these in three months and compare
-          what has changed.
-        </p>
+        <>
+          <p>
+            There are no routes left to deal: every one has been sent in the last three months or
+            retired.{" "}
+            {left > 0
+              ? "Set a new route to keep climbing."
+              : "Set a new route to keep climbing, or end the session below."}
+          </p>
+          <PixelLink
+            label="Set a route"
+            detail="It is dealt as soon as it is added"
+            to="/set-route"
+          />
+        </>
       )}
       {finish}
     </div>
@@ -321,6 +343,12 @@ function NameTheRoute({ session: s }: { session: Session }) {
       <WordForm
         submitLabel="Log it in the Beta Book"
         onSubmit={(draft) => updateGame((d) => R.logWord(d, draft, Date.now()))}
+      />
+      <PixelButton
+        tone="quiet"
+        label="Keep climbing"
+        detail="Go back to the wall"
+        onPress={() => updateGame(R.backToClimb)}
       />
     </div>
   );

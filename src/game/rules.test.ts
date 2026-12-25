@@ -38,6 +38,21 @@ describe("picking problems", () => {
     expect(d.session!.hand).not.toContain(first);
   });
 
+  test("when every route has been sent, repeats follow the same reach", () => {
+    const old = new Date(T0 - 100 * 24 * 60 * 60 * 1000).toISOString();
+    const all = seedData().problems.map((p) => ({ ...p, sends: [{ date: old, by: "Kay" }] }));
+    const first = R.dealHand(all, null, T0);
+    expect(first.hand.length).toBe(4);
+    expect(first.hand.every((id) => all.find((p) => p.id === id)!.grade <= 2)).toBe(true);
+    expect(first.freeDyno).toBe(false);
+    // Sent too recently to repeat: nothing is dealt.
+    const fresh = all.map((p) => ({
+      ...p,
+      sends: [{ date: new Date(T0).toISOString(), by: "Kay" }],
+    }));
+    expect(R.dealHand(fresh, null, T0).hand).toEqual([]);
+  });
+
   test("with nothing unsent in reach, the lowest unsent problem comes with a free Dyno", () => {
     const d = seedData();
     d.problems = d.problems.map((p) =>
@@ -157,6 +172,45 @@ describe("ending a session", () => {
     ]);
     expect(d.problems.length).toBe(26);
     expect(d.problems.at(-1)!.setBy).toBe("Sam");
+  });
+
+  test("ending can be undone until the word is logged", () => {
+    let d = start();
+    d = sendGrade(d, grades(d, d.session!.hand)[0]!, T0);
+    d = R.send(R.reveal(d, d.session!.hand[0]!), T0);
+    const before = d.session!;
+    d = R.beginFinish(d);
+    expect(d.session!.phase).toBe("word");
+    expect(R.backToClimb(d).session).toEqual(before);
+  });
+
+  test("with no cards left, a route added to the Guidebook is dealt", () => {
+    let d = start();
+    d = {
+      ...d,
+      problems: d.problems.map((p) => ({
+        ...p,
+        sends: [{ date: new Date(T0).toISOString(), by: "Kay" }],
+      })),
+      session: { ...d.session!, hand: [] },
+    };
+    expect(R.redeal(d, T0)).toBe(d);
+    d = {
+      ...d,
+      problems: [
+        ...d.problems,
+        {
+          id: "p-new",
+          wallId: "project",
+          grade: 9,
+          text: "New?",
+          sends: [],
+          dynos: 0,
+          retired: false,
+        },
+      ],
+    };
+    expect(R.redeal(d, T0).session!.hand).toEqual(["p-new"]);
   });
 
   test("a paused session does not count the break", () => {

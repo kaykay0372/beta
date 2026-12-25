@@ -75,11 +75,33 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return a;
 }
 
+/** Up to four of `pool` in reach, topped up from the grades just below; with none, the lowest ones above reach. */
+function inReach(pool: Problem[], highest: number | null, random: () => number) {
+  const low = highest ?? 0;
+  const high = highest === null ? 2 : highest + 3;
+  const inBand = shuffle(
+    pool.filter((p) => p.grade >= low && p.grade <= high),
+    random,
+  ).slice(0, HAND_SIZE);
+  const below = shuffle(
+    pool.filter((p) => p.grade < low),
+    random,
+  ).sort((a, b) => b.grade - a.grade);
+  const hand = [...inBand, ...below.slice(0, HAND_SIZE - inBand.length)];
+  if (hand.length > 0) return { cards: hand.sort((a, b) => a.grade - b.grade), free: false };
+  const lowest = Math.min(...pool.map((p) => p.grade));
+  const cards = shuffle(
+    pool.filter((p) => p.grade === lowest),
+    random,
+  ).slice(0, HAND_SIZE);
+  return { cards, free: cards.length > 0 };
+}
+
 /**
  * The face-down cards the spotter picks from: up to four at random between the hardest grade sent this session and
- * three grades above it (V0 to V2 for the first problem). A short hand is topped up from the grades just below, since
- * going lower is always allowed. With nothing unsent in reach, the lowest unsent problem is offered with a free Dyno;
- * with nothing unsent at all, one sent at least three months ago comes back.
+ * three grades above it (V0 to V2 for the first route). A short hand is topped up from the grades just below, since
+ * going lower is always allowed. With nothing unsent in reach, the lowest unsent route is offered with a free Dyno.
+ * With nothing unsent at all, routes sent at least three months ago come back, picked by the same reach.
  */
 export function dealHand(
   problems: Problem[],
@@ -88,41 +110,11 @@ export function dealHand(
   random: () => number = Math.random,
 ): { hand: string[]; freeDyno: boolean } {
   const open = problems.filter((p) => !p.retired && !isSent(p));
-  const low = highest ?? 0;
-  const high = highest === null ? 2 : highest + 3;
-  const inBand = shuffle(
-    open.filter((p) => p.grade >= low && p.grade <= high),
-    random,
-  ).slice(0, HAND_SIZE);
-  const below = shuffle(
-    open.filter((p) => p.grade < low),
-    random,
-  ).sort((a, b) => b.grade - a.grade);
-  const hand = [...inBand, ...below.slice(0, HAND_SIZE - inBand.length)];
-  if (hand.length > 0)
-    return { hand: hand.sort((a, b) => a.grade - b.grade).map((p) => p.id), freeDyno: false };
-
-  const above = [...open].sort((a, b) => a.grade - b.grade);
-  const first = above[0];
-  if (first) {
-    const lowest = above.filter((p) => p.grade === first.grade);
-    return {
-      hand: shuffle(lowest, random)
-        .slice(0, HAND_SIZE)
-        .map((p) => p.id),
-      freeDyno: true,
-    };
-  }
-
   const repeats = problems
     .filter((p) => !p.retired && isSent(p))
     .filter((p) => now - Math.max(...p.sends.map((s) => Date.parse(s.date))) >= REPEAT_AFTER_MS);
-  return {
-    hand: shuffle(repeats, random)
-      .slice(0, HAND_SIZE)
-      .map((p) => p.id),
-    freeDyno: false,
-  };
+  const dealt = inReach(open.length > 0 ? open : repeats, highest, random);
+  return { hand: dealt.cards.map((p) => p.id), freeDyno: dealt.free };
 }
 
 const freshMoves = () => ({ dyno: true, match: true, top: true });
@@ -294,8 +286,23 @@ export function canFinish(s: Session): boolean {
 
 export function beginFinish(data: Data): Data {
   return withSession(data, (s) =>
-    canFinish(s) && s.phase === "climb" ? { ...s, phase: "word", current: null } : s,
+    canFinish(s) && s.phase === "climb" ? { ...s, phase: "word" } : s,
   );
+}
+
+/** Undoes beginFinish before the word is logged: the session goes on where it was. */
+export function backToClimb(data: Data): Data {
+  return withSession(data, (s) => (s.phase === "word" ? { ...s, phase: "climb" } : s));
+}
+
+/** With no cards on the table, deals again: routes added to the Guidebook meanwhile can now be picked. */
+export function redeal(data: Data, now: number): Data {
+  const s = data.session;
+  if (!s || s.phase !== "climb" || s.current || s.hand.length > 0) return data;
+  const dealt = dealHand(data.problems, s.highest, now);
+  return dealt.hand.length === 0
+    ? data
+    : { ...data, session: { ...s, hand: dealt.hand, freeDyno: dealt.freeDyno } };
 }
 
 export type WordDraft = Omit<Word, "id" | "grade" | "date">;

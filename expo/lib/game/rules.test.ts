@@ -37,6 +37,18 @@ describe("picking problems", () => {
     expect(d.session!.hand).not.toContain(first);
   });
 
+  test("when every route has been sent, repeats follow the same reach", () => {
+    const old = new Date(T0 - 100 * 24 * 60 * 60 * 1000).toISOString();
+    const all = seedData().problems.map((p) => ({ ...p, sends: [{ date: old, by: "Kay" }] }));
+    const first = R.dealHand(all, null, T0);
+    expect(first.hand.length).toBe(4);
+    expect(first.hand.every((id) => all.find((p) => p.id === id)!.grade <= 2)).toBe(true);
+    expect(first.freeDyno).toBe(false);
+    // Sent too recently to repeat: nothing is dealt.
+    const fresh = all.map((p) => ({ ...p, sends: [{ date: new Date(T0).toISOString(), by: "Kay" }] }));
+    expect(R.dealHand(fresh, null, T0).hand).toEqual([]);
+  });
+
   test("with nothing unsent in reach, the lowest unsent problem comes with a free Dyno", () => {
     const d = seedData();
     d.problems = d.problems.map((p) => (p.grade <= 6 ? { ...p, sends: [{ date: new Date(T0).toISOString(), by: "Kay" }] } : p));
@@ -112,14 +124,16 @@ describe("ending a session", () => {
   test("the clock runs until both players have set a new route", () => {
     let d = start();
     d = sendGrade(d, 2, T0 + 60_000);
-    d = sendGrade(d, 5, T0 + 120_000);
+    // The hand is dealt at random, so send whichever card in it is hardest.
+    const hardest = Math.max(...grades(d, d.session!.hand));
+    d = sendGrade(d, hardest, T0 + 120_000);
     d = R.beginFinish(d);
     d = R.logWord(
       d,
       { word: "chalkward", pronunciation: "", partOfSpeech: "adj", meaning: "m", etymology: "", example: "", moment: "" },
       T0 + 600_000,
     );
-    expect(d.words[0].grade).toBe(5);
+    expect(d.words[0].grade).toBe(hardest);
     expect(d.session!.phase).toBe("setting");
     // A second word, added to the Beta Book by hand while the session runs, and an old one from before it.
     const made = d.words[0];
@@ -137,11 +151,42 @@ describe("ending a session", () => {
     d = R.submitRoute(d, 1, { wallId: "strength", grade: 6, text: "Two?" }, T0 + 900_000);
     expect(d.session).toBeNull();
     expect(d.history[0].durationMs).toBe(900_000);
-    expect(d.history[0].grade).toBe(5);
+    expect(d.history[0].grade).toBe(hardest);
     expect(R.sessionWords(d.history[0])).toEqual(["chalkward", "matward"]);
     expect(R.sessionWords({ ...d.history[0], words: undefined as never, word: "solo" })).toEqual(["solo"]);
     expect(d.problems.length).toBe(26);
     expect(d.problems.at(-1)!.setBy).toBe("Sam");
+  });
+
+  test("ending can be undone until the word is logged", () => {
+    let d = start();
+    d = sendGrade(d, grades(d, d.session!.hand)[0]!, T0);
+    d = R.send(R.reveal(d, d.session!.hand[0]!), T0);
+    const before = d.session!;
+    d = R.beginFinish(d);
+    expect(d.session!.phase).toBe("word");
+    expect(R.backToClimb(d).session).toEqual(before);
+  });
+
+  test("with no cards left, a route added to the Guidebook is dealt", () => {
+    let d = start();
+    d = {
+      ...d,
+      problems: d.problems.map((p) => ({
+        ...p,
+        sends: [{ date: new Date(T0).toISOString(), by: "Kay" }],
+      })),
+      session: { ...d.session!, hand: [] },
+    };
+    expect(R.redeal(d, T0)).toBe(d);
+    d = {
+      ...d,
+      problems: [
+        ...d.problems,
+        { id: "p-new", wallId: "project", grade: 9, text: "New?", sends: [], dynos: 0, retired: false },
+      ],
+    };
+    expect(R.redeal(d, T0).session!.hand).toEqual(["p-new"]);
   });
 
   test("a paused session does not count the break", () => {
