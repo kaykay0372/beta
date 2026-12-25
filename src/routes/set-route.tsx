@@ -7,13 +7,13 @@ import { pageHead } from "@/game/head";
 import { newId } from "@/game/rules";
 import { updateGame, useGame } from "@/game/store";
 
-export const Route = createFileRoute("/problem")({
+export const Route = createFileRoute("/set-route")({
   validateSearch: (search: Record<string, unknown>): { id?: string } =>
     typeof search["id"] === "string" ? { id: search["id"] } : {},
   head: () =>
     pageHead(
-      "Set a problem | Beta",
-      "Write a new problem for the Guidebook, or change one that is already there.",
+      "Set a route | Beta",
+      "Write a new route for the Guidebook, or change one that is already there.",
     ),
   component: ProblemScreen,
 });
@@ -29,7 +29,7 @@ function ProblemScreen() {
   return (
     <Page>
       <BackLink label="Guidebook" to="/guidebook" />
-      <h1 className={text.h2}>{problem ? "Change this problem" : "Set a problem"}</h1>
+      <h1 className={text.h2}>{problem ? "Change this route" : "Set a route"}</h1>
       <RouteForm
         key={problem?.id ?? "new"}
         walls={data.walls}
@@ -88,7 +88,7 @@ function ProblemScreen() {
                 problems: d.problems.filter((p) => p.id !== problem.id),
               }));
               back();
-              toast("Problem removed", {
+              toast("Route removed", {
                 action: {
                   label: "Undo",
                   onClick: () => updateGame((d) => ({ ...d, problems: before })),

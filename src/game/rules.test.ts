@@ -115,7 +115,9 @@ describe("ending a session", () => {
   test("the clock runs until both players have set a new route", () => {
     let d = start();
     d = sendGrade(d, 2, T0 + 60_000);
-    d = sendGrade(d, 5, T0 + 120_000);
+    // The hand is dealt at random, so send whichever card in it is hardest.
+    const hardest = Math.max(...grades(d, d.session!.hand));
+    d = sendGrade(d, hardest, T0 + 120_000);
     d = R.beginFinish(d);
     d = R.logWord(
       d,
@@ -130,7 +132,7 @@ describe("ending a session", () => {
       },
       T0 + 600_000,
     );
-    expect(d.words[0]!.grade).toBe(5);
+    expect(d.words[0]!.grade).toBe(hardest);
     expect(d.session!.phase).toBe("setting");
     // A second word, added to the Beta Book by hand while the session runs, and an old one from before it.
     const made = d.words[0]!;
@@ -148,7 +150,7 @@ describe("ending a session", () => {
     d = R.submitRoute(d, 1, { wallId: "strength", grade: 6, text: "Two?" }, T0 + 900_000);
     expect(d.session).toBeNull();
     expect(d.history[0]!.durationMs).toBe(900_000);
-    expect(d.history[0]!.grade).toBe(5);
+    expect(d.history[0]!.grade).toBe(hardest);
     expect(R.sessionWords(d.history[0]!)).toEqual(["chalkward", "matward"]);
     expect(R.sessionWords({ ...d.history[0]!, words: undefined as never, word: "solo" })).toEqual([
       "solo",

@@ -34,7 +34,7 @@ export function RouteForm({
         <GradeStepper value={grade} onChange={setGrade} />
       </div>
       <Field
-        label="The problem"
+        label="The route"
         value={text}
         onChange={setText}
         multiline

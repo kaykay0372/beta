@@ -25,7 +25,7 @@ export const Route = createFileRoute("/session")({
   head: () =>
     pageHead(
       "Session on the wall | Beta",
-      "The session in play: the spotter picks a problem, the climber sends it or makes a move.",
+      "The session in play: the spotter picks a route, the climber sends it or makes a move.",
     ),
   component: SessionScreen,
 });
@@ -210,7 +210,7 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
           </>
         ) : stage === "match" ? (
           <>
-            <p>{spotter}, your turn on the same problem.</p>
+            <p>{spotter}, your turn on the same route.</p>
             <PixelButton
               tone="primary"
               label="Sent it"
@@ -259,7 +259,7 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
       {hand.length > 0 ? (
         <>
           <p>
-            {spotter}, pick a problem and read it aloud.{" "}
+            {spotter}, pick a route and read it aloud.{" "}
             {s.freeDyno
               ? "Nothing unsent is in reach, so this one can be passed for free."
               : `In reach: ${range}.`}
@@ -277,14 +277,14 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
           </div>
           {hand.some((p) => R.isLimit(p.grade)) ? (
             <p className="text-muted-foreground">
-              V13 and up are limit problems: only if you both say yes.
+              V13 and up are limit routes: only if you both say yes.
             </p>
           ) : null}
         </>
       ) : (
         <p>
-          Every problem has been sent. Set new ones, or come back to these in three months and
-          compare what has changed.
+          Every route has been sent. Set new ones, or come back to these in three months and compare
+          what has changed.
         </p>
       )}
       {finish}
@@ -360,7 +360,7 @@ function Setting({
     <div className="flex flex-col gap-4">
       <h1 className={text.h2}>Route setting</h1>
       <p className="text-muted-foreground">
-        Each of you sets one new problem. The clock runs until you both have.
+        Each of you sets one new route. The clock runs until you both have.
       </p>
       {([0, 1] as const).map((i) =>
         s.newRoutes[i] ? (
@@ -391,10 +391,10 @@ function Ending({ log }: { log: SessionLog }) {
         <PixelBox className="flex flex-col gap-2 p-4">
           <GradeTag grade={log.grade} size="lg" />
           <p>
-            {log.sent} problems sent in {R.formatDuration(log.durationMs)}.
+            {log.sent} routes sent in {R.formatDuration(log.durationMs)}.
           </p>
           <p className="text-muted-foreground">
-            Your two new problems are in the Guidebook, face down, for next time.
+            Your two new routes are in the Guidebook, face down, for next time.
           </p>
         </PixelBox>
         <PixelLink tone="primary" label="Open the Beta Book" to="/betabook" />

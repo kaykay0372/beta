@@ -13,8 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BagRouteImport } from './routes/bag'
 import { Route as BetabookRouteImport } from './routes/betabook'
 import { Route as GuidebookRouteImport } from './routes/guidebook'
-import { Route as ProblemRouteImport } from './routes/problem'
 import { Route as SessionRouteImport } from './routes/session'
+import { Route as SetRouteRouteImport } from './routes/set-route'
 import { Route as WallRouteImport } from './routes/wall'
 import { Route as WordRouteImport } from './routes/word'
 
@@ -38,14 +38,14 @@ const GuidebookRoute = GuidebookRouteImport.update({
   path: '/guidebook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProblemRoute = ProblemRouteImport.update({
-  id: '/problem',
-  path: '/problem',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SessionRoute = SessionRouteImport.update({
   id: '/session',
   path: '/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetRouteRoute = SetRouteRouteImport.update({
+  id: '/set-route',
+  path: '/set-route',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WallRoute = WallRouteImport.update({
@@ -64,8 +64,8 @@ export interface FileRoutesByFullPath {
   '/bag': typeof BagRoute
   '/betabook': typeof BetabookRoute
   '/guidebook': typeof GuidebookRoute
-  '/problem': typeof ProblemRoute
   '/session': typeof SessionRoute
+  '/set-route': typeof SetRouteRoute
   '/wall': typeof WallRoute
   '/word': typeof WordRoute
 }
@@ -74,8 +74,8 @@ export interface FileRoutesByTo {
   '/bag': typeof BagRoute
   '/betabook': typeof BetabookRoute
   '/guidebook': typeof GuidebookRoute
-  '/problem': typeof ProblemRoute
   '/session': typeof SessionRoute
+  '/set-route': typeof SetRouteRoute
   '/wall': typeof WallRoute
   '/word': typeof WordRoute
 }
@@ -85,8 +85,8 @@ export interface FileRoutesById {
   '/bag': typeof BagRoute
   '/betabook': typeof BetabookRoute
   '/guidebook': typeof GuidebookRoute
-  '/problem': typeof ProblemRoute
   '/session': typeof SessionRoute
+  '/set-route': typeof SetRouteRoute
   '/wall': typeof WallRoute
   '/word': typeof WordRoute
 }
@@ -97,8 +97,8 @@ export interface FileRouteTypes {
     | '/bag'
     | '/betabook'
     | '/guidebook'
-    | '/problem'
     | '/session'
+    | '/set-route'
     | '/wall'
     | '/word'
   fileRoutesByTo: FileRoutesByTo
@@ -107,8 +107,8 @@ export interface FileRouteTypes {
     | '/bag'
     | '/betabook'
     | '/guidebook'
-    | '/problem'
     | '/session'
+    | '/set-route'
     | '/wall'
     | '/word'
   id:
@@ -117,8 +117,8 @@ export interface FileRouteTypes {
     | '/bag'
     | '/betabook'
     | '/guidebook'
-    | '/problem'
     | '/session'
+    | '/set-route'
     | '/wall'
     | '/word'
   fileRoutesById: FileRoutesById
@@ -128,8 +128,8 @@ export interface RootRouteChildren {
   BagRoute: typeof BagRoute
   BetabookRoute: typeof BetabookRoute
   GuidebookRoute: typeof GuidebookRoute
-  ProblemRoute: typeof ProblemRoute
   SessionRoute: typeof SessionRoute
+  SetRouteRoute: typeof SetRouteRoute
   WallRoute: typeof WallRoute
   WordRoute: typeof WordRoute
 }
@@ -164,18 +164,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidebookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/problem': {
-      id: '/problem'
-      path: '/problem'
-      fullPath: '/problem'
-      preLoaderRoute: typeof ProblemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/session': {
       id: '/session'
       path: '/session'
       fullPath: '/session'
       preLoaderRoute: typeof SessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-route': {
+      id: '/set-route'
+      path: '/set-route'
+      fullPath: '/set-route'
+      preLoaderRoute: typeof SetRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wall': {
@@ -200,8 +200,8 @@ const rootRouteChildren: RootRouteChildren = {
   BagRoute: BagRoute,
   BetabookRoute: BetabookRoute,
   GuidebookRoute: GuidebookRoute,
-  ProblemRoute: ProblemRoute,
   SessionRoute: SessionRoute,
+  SetRouteRoute: SetRouteRoute,
   WallRoute: WallRoute,
   WordRoute: WordRoute,
 }

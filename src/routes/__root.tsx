@@ -18,7 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Backpack, BookOpen, Layers, Mountain } from "lucide-react";
 
 const description =
-  "Beta is a conversation game for two, themed on bouldering: send problems, name the route with a new word, and keep it in your Beta Book.";
+  "Beta is a conversation game for two, themed on bouldering: send routes, make a new word, and keep it in your Beta Book.";
 
 const tabs = [
   { to: "/", title: "Climb", icon: Mountain },

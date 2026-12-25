@@ -144,7 +144,7 @@ function Bag() {
       {backup && !confirming ? (
         <PixelButton
           label="Restore this backup"
-          detail={`${backup.problems.length} problems, ${backup.words.length} words`}
+          detail={`${backup.problems.length} routes, ${backup.words.length} words`}
           onPress={() => setConfirming(true)}
         />
       ) : null}

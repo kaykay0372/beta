@@ -55,7 +55,7 @@ export function PixelBox({
 type Tone = "primary" | "card" | "quiet";
 
 /** The pages a button or back link can open. */
-type To = "/" | "/guidebook" | "/betabook" | "/bag" | "/problem" | "/session" | "/wall" | "/word";
+type To = "/" | "/guidebook" | "/betabook" | "/bag" | "/set-route" | "/session" | "/wall" | "/word";
 
 function buttonClass(tone: Tone, className?: string) {
   return cn(
