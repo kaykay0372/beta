@@ -45,19 +45,20 @@ function Climb() {
   return (
     <Page wide>
       <div className="grid gap-6 md:grid-cols-2 md:items-start">
-        <div className="pixel-shadow relative mr-1 mb-1 overflow-hidden rounded-md border-2 border-border">
+        {/* On a phone the gym runs edge to edge at the top, as in the phone app; wider screens frame it. */}
+        <div className="relative -mx-5 -mt-5 overflow-hidden border-b-2 border-border sm:pixel-shadow sm:mx-0 sm:mt-0 sm:mr-1 sm:mb-1 sm:rounded-md sm:border-2">
           <img
             src={scene}
             width={1200}
             height={800}
             fetchPriority="high"
             alt="A pixel climbing gym: one friend on the wall, one spotting from the mat"
-            className="block h-auto w-full"
+            className="block aspect-[1.35] w-full object-cover sm:aspect-auto sm:h-auto"
           />
           <h1
             className={cn(
               text.h1,
-              "absolute bottom-3 left-4 rounded border-2 border-border bg-card px-3",
+              "absolute bottom-3 left-5 rounded border-2 border-border bg-card px-3 sm:left-4",
             )}
           >
             Beta

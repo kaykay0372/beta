@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -140,6 +141,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const ready = useGameReady();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  // As in the phone app, the tab bar belongs to the four main screens only.
+  const onTab = tabs.some((tab) => tab.to === pathname);
 
   // The game is saved in this browser, so it is read once the page is open.
   useEffect(() => {
@@ -149,7 +153,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-20 border-b-2 border-border bg-card">
+        <header className="sticky top-0 z-20 hidden border-b-2 border-border bg-card sm:block">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-5">
             <Link to="/" className="text-[28px] leading-[34px] font-bold">
               Beta
@@ -175,23 +179,25 @@ function RootComponent() {
         </header>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {ready ? <Outlet /> : null}
-        <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t-2 border-border bg-card sm:hidden"
-        >
-          {tabs.map((tab) => (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              activeOptions={{ exact: true }}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] leading-[15px] text-muted-foreground"
-              activeProps={{ className: "bg-primary font-bold text-primary-foreground!" }}
-            >
-              <tab.icon className="size-5" aria-hidden />
-              {tab.title}
-            </Link>
-          ))}
-        </nav>
+        {onTab ? (
+          <nav
+            aria-label="Main"
+            className="fixed inset-x-6 bottom-4 z-20 mx-auto grid max-w-sm grid-cols-4 gap-1 rounded-full border border-foreground/10 bg-card p-1 shadow-lg sm:hidden"
+          >
+            {tabs.map((tab) => (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                activeOptions={{ exact: true }}
+                className="flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-full font-sans text-[12px] leading-[15px] font-bold text-foreground"
+                activeProps={{ className: "bg-foreground/8 text-tab-active!" }}
+              >
+                <tab.icon className="size-6" aria-hidden />
+                <span className="max-w-full truncate">{tab.title}</span>
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </div>
       <Toaster position="top-center" />
     </QueryClientProvider>

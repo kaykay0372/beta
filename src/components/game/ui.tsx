@@ -20,7 +20,7 @@ export function Page({ children, wide }: { children: ReactNode; wide?: boolean }
   return (
     <main
       className={cn(
-        "mx-auto flex w-full flex-col gap-4 px-5 pt-6 pb-28 sm:pb-12",
+        "mx-auto flex w-full flex-col gap-4 px-5 pt-5 pb-28 sm:pt-6 sm:pb-12",
         wide ? "max-w-5xl" : "max-w-2xl",
       )}
     >
@@ -209,7 +209,7 @@ export function Field({
           rows={3}
           onChange={(e) => onChange?.(e.target.value)}
           onFocus={readOnly ? (e) => e.target.select() : undefined}
-          className={cn(fieldClass, "min-h-24")}
+          className={cn(fieldClass, "min-h-24 resize-none sm:resize-y")}
         />
       ) : (
         <input
