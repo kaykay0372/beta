@@ -2,22 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import scene from "@/assets/scene.png";
-import {
-  Field,
-  Page,
-  PixelBox,
-  PixelButton,
-  PixelLink,
-  text,
-} from "@/components/game/ui";
+import { Field, Page, PixelBox, PixelButton, PixelLink, text } from "@/components/game/ui";
 import { pageHead } from "@/game/head";
-import {
-  elapsed,
-  formatDuration,
-  SENDS_TO_FINISH,
-  sessionWords,
-  startSession,
-} from "@/game/rules";
+import { elapsed, formatDuration, SENDS_TO_FINISH, sessionWords, startSession } from "@/game/rules";
 import { updateGame, useGame } from "@/game/store";
 import type { Seat, Session } from "@/game/types";
 import { useNow } from "@/hooks/use-now";

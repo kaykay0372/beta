@@ -150,7 +150,9 @@ describe("ending a session", () => {
     expect(d.history[0]!.durationMs).toBe(900_000);
     expect(d.history[0]!.grade).toBe(5);
     expect(R.sessionWords(d.history[0]!)).toEqual(["chalkward", "matward"]);
-    expect(R.sessionWords({ ...d.history[0]!, words: undefined as never, word: "solo" })).toEqual(["solo"]);
+    expect(R.sessionWords({ ...d.history[0]!, words: undefined as never, word: "solo" })).toEqual([
+      "solo",
+    ]);
     expect(d.problems.length).toBe(26);
     expect(d.problems.at(-1)!.setBy).toBe("Sam");
   });
