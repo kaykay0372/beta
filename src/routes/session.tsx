@@ -299,11 +299,11 @@ function Climb({ data, session: s }: { data: Data; session: Session }) {
             There are no routes left to deal: every one has been sent in the last three months or
             retired.{" "}
             {left > 0
-              ? "Set a new route to keep climbing."
-              : "Set a new route to keep climbing, or end the session below."}
+              ? "Add a new route to keep climbing."
+              : "Add a new route to keep climbing, or end the session below."}
           </p>
           <PixelLink
-            label="Set a route"
+            label="Add a route to the Guidebook"
             detail="It is dealt as soon as it is added"
             to="/set-route"
           />
